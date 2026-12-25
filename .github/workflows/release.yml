@@ -47,6 +47,7 @@ jobs:
             libxkbcommon-devel \
             xkeyboard-config \
             dbus-devel \
+            desktop-file-utils \
             curl
 
       - name: Install Rust 1.89 toolchain
