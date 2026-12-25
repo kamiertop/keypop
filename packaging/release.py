@@ -79,7 +79,7 @@ def main(host):
         root = work / name
         (root / "bin").mkdir(parents=True)
         shutil.copy2(Path("target") / host / "release/keypop-gui", root / "bin")
-        for path in ("README.md", "RELEASING.md", "CHANGELOG.md", "fedora_gnome_rust_cpui.md",
+        for path in ("README.md", "README.zh-CN.md", "CHANGELOG.md", "LICENSE", "fedora_gnome_rust_cpui.md",
                      "packaging/install.sh", "packaging/uninstall.sh", "assets/keypop.svg"):
             (root / path).parent.mkdir(exist_ok=True)
             shutil.copy2(path, root / path)

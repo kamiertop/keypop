@@ -47,7 +47,10 @@ impl Tray {
 }
 
 impl ksni::Tray for Tray {
-    const MENU_ON_ACTIVATE: bool = true;
+    const MENU_ON_ACTIVATE: bool = false;
+    fn activate(&mut self, _x: i32, _y: i32) {
+        self.send(Command::show_panel());
+    }
     fn id(&self) -> String {
         "keypop".into()
     }

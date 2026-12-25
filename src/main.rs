@@ -28,6 +28,50 @@ use proto::{
     save_config as write_config,
 };
 
+/// 柔和分层配色：自动适配浅色与深色系统主题。
+#[derive(Clone, Copy)]
+struct Palette {
+    page_bg: u32,
+    titlebar_bg: u32,
+    card_bg: u32,
+    card_border: u32,
+    window_border: u32,
+}
+
+impl Palette {
+    fn from_theme(theme: &cpui::Theme) -> Self {
+        let bg = theme.background;
+        let lum = 0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b;
+        if lum < 0.5 {
+            Self {
+                page_bg: 0x1b1e24,
+                titlebar_bg: 0x16191e,
+                card_bg: 0x242830,
+                card_border: 0x323844,
+                window_border: 0x3d4554,
+            }
+        } else {
+            Self {
+                page_bg: 0xf3f5f9,
+                titlebar_bg: 0xeef1f6,
+                card_bg: 0xfdfeff,
+                card_border: 0xe1e6ef,
+                window_border: 0xd0d7e3,
+            }
+        }
+    }
+}
+
+fn soft_card(theme: &cpui::Theme, p: f32, gap: f32) -> Style {
+    let pal = Palette::from_theme(theme);
+    Style::column()
+        .bg(Color::hex(pal.card_bg))
+        .border(1.0, Color::hex(pal.card_border))
+        .rounded(12.0)
+        .p(p)
+        .gap(gap)
+}
+
 /// 最近按键流保留条数。
 const HISTORY_CAP: usize = 50;
 /// 外观改动后等待多久没有新改动再写配置。
@@ -259,7 +303,8 @@ impl KeypopApp {
         if !needs_keyboard && extension_ok && !self.permissions_open {
             return;
         }
-        ui.card().p(12).gap(8).children(|ui| {
+        let theme = ui.theme();
+        ui.container(soft_card(&theme, 12.0, 8.0)).children(|ui| {
             if self.scanning {
                 ui.text(i18n::t("正在检测键盘…", "Scanning keyboards…")).text_sm();
             } else if self.devices == 0 {
@@ -374,7 +419,14 @@ impl KeypopApp {
         };
         let stage_border = ui.theme().border;
 
-        ui.card().gap(10).justify_between().children(|ui| {
+        let theme = ui.theme();
+        ui.container(
+            soft_card(&theme, 12.0, 8.0)
+                .w_fill()
+                .h_fill()
+                .justify_between(),
+        )
+        .children(|ui| {
             ui.row()
                 .w_fill()
                 .items_center()
@@ -396,19 +448,19 @@ impl KeypopApp {
                         }
                     });
                 });
-            // 实时预览区：给足呼吸空间
+            // 实时预览区：紧凑清晰
             ui.container(
                 Style::column()
                     .w_fill()
-                    .min_h(92.0)
+                    .min_h(68.0)
                     .center()
-                    .py(14.0)
+                    .py(10.0)
                     .bg(stage_bg)
                     .border(1.0, stage_border)
                     .rounded(10.0),
             )
             .children(|ui| {
-                ui.row().gap(7).items_center().children(|ui| {
+                ui.row().gap(6).items_center().children(|ui| {
                     let keys = if a.keycaps {
                         text.split(" + ").collect::<Vec<_>>()
                     } else {
@@ -417,8 +469,8 @@ impl KeypopApp {
                     for k in keys {
                         ui.container(
                             Style::row()
-                                .px(14.)
-                                .py(8.)
+                                .px(12.)
+                                .py(6.)
                                 .bg(bg)
                                 .border(1.0, key_border)
                                 .rounded(a.border_radius),
@@ -542,49 +594,51 @@ impl KeypopApp {
     }
 
     fn history_card(&mut self, ui: &mut Ui<'_>) {
-        ui.card().children(|ui| {
-            ui.row()
-                .w_fill()
-                .items_center()
-                .justify_between()
-                .children(|ui| {
-                    ui.text(i18n::t("最近按键", "Recent keys")).font_medium();
-                    if ui
-                        .button(i18n::t("清空", "Clear"))
-                        .ghost()
-                        .small()
-                        .clicked()
-                    {
-                        self.clear_history();
-                    }
-                });
-            if self.history.is_empty() {
-                ui.text(i18n::t("等待按键…", "Waiting for keys…")).muted();
-            } else {
-                ui.scroll().w_fill().h(150).gap(4).children(|ui| {
-                    for ev in self.history.iter() {
-                        ui.row().w_fill().gap(8).items_center().children(|ui| {
-                            ui.text(fmt_ts(ev.ts)).text_sm().muted();
-                            ui.kbd(&ev.text);
-                            if ev.repeat > 1 {
-                                ui.badge(format_args!("×{}", ev.repeat));
-                            }
-                            ui.text(kind_label(ev.kind)).text_sm().muted();
-                        });
-                    }
-                });
-            }
-        });
+        let theme = ui.theme();
+        ui.container(soft_card(&theme, 12.0, 8.0).w_fill())
+            .children(|ui| {
+                ui.row()
+                    .w_fill()
+                    .items_center()
+                    .justify_between()
+                    .children(|ui| {
+                        ui.text(i18n::t("最近按键", "Recent keys")).font_medium();
+                        if ui
+                            .button(i18n::t("清空", "Clear"))
+                            .ghost()
+                            .small()
+                            .clicked()
+                        {
+                            self.clear_history();
+                        }
+                    });
+                if self.history.is_empty() {
+                    ui.text(i18n::t("等待按键…", "Waiting for keys…")).muted();
+                } else {
+                    ui.scroll().w_fill().h(150).gap(4).children(|ui| {
+                        for ev in self.history.iter() {
+                            ui.row().w_fill().gap(8).items_center().children(|ui| {
+                                ui.text(fmt_ts(ev.ts)).text_sm().muted();
+                                ui.kbd(&ev.text);
+                                if ev.repeat > 1 {
+                                    ui.badge(format_args!("×{}", ev.repeat));
+                                }
+                                ui.text(kind_label(ev.kind)).text_sm().muted();
+                            });
+                        }
+                    });
+                }
+            });
     }
 
     fn titlebar(&mut self, ui: &mut Ui<'_>) {
-        let bar_bg = ui.theme().surface;
+        let bar_bg = Color::hex(Palette::from_theme(&ui.theme()).titlebar_bg);
         let tray = self.tray;
         ui.container(
             Style::row()
                 .w_fill()
-                .h(44.0)
-                .px(14.0)
+                .h(40.0)
+                .px(12.0)
                 .gap(8.0)
                 .items_center()
                 .justify_between()
@@ -619,21 +673,34 @@ impl KeypopApp {
                 {
                     ui.close_window();
                 }
-                ui.row().gap(2).items_center().children(|ui| {
-                    if ui.button("−").ghost().small().w(28).clicked() {
+                let dark = Palette::from_theme(&ui.theme()).page_bg == 0x1b1e24;
+                let min_hover_bg = Color::hex(if dark { 0x3a4252 } else { 0xd4dce8 });
+                let close_hover_bg = Color::hex(0xe5484d);
+                let icon_fg = Color::hex(if dark { 0xe5e9f0 } else { 0x2c3440 });
+                ui.row().gap(4).items_center().children(|ui| {
+                    let (_, min_resp) = ui
+                        .container(Style::row().w(28.0).h(26.0).center().rounded(6.0))
+                        .hover(|s| s.bg(min_hover_bg))
+                        .children_with_response(|ui| {
+                            ui.text("−").text_color(icon_fg).font_medium();
+                        });
+                    if min_resp.hovered() {
+                        ui.set_cursor(cpui::CursorIcon::Pointer);
+                    }
+                    if min_resp.clicked() {
                         ui.minimize_window();
                     }
-                    let maximized = ui.window_maximized();
-                    if ui
-                        .button(if maximized { "❐" } else { "□" })
-                        .ghost()
-                        .small()
-                        .w(28)
-                        .clicked()
-                    {
-                        ui.set_window_maximized(!maximized);
+
+                    let (_, close_resp) = ui
+                        .container(Style::row().w(28.0).h(26.0).center().rounded(6.0))
+                        .hover(|s| s.bg(close_hover_bg))
+                        .children_with_response(|ui| {
+                            ui.text("×").text_color(icon_fg).font_medium();
+                        });
+                    if close_resp.hovered() {
+                        ui.set_cursor(cpui::CursorIcon::Pointer);
                     }
-                    if ui.button("×").ghost().small().w(28).clicked() {
+                    if close_resp.clicked() {
                         ui.close_window();
                     }
                 });
@@ -797,7 +864,7 @@ impl App for KeypopApp {
             self.flush_config();
             match closed_panel(self.tray, self.hidden, show) {
                 PanelAction::Open => {
-                    app.open_window(Window::MAIN, options());
+                    app.open_window(Window::MAIN, options(self.cfg.history));
                     self.runtime
                         .as_ref()
                         .unwrap()
@@ -846,18 +913,31 @@ impl App for KeypopApp {
     fn ui(&mut self, ui: &mut Ui<'_>) {
         let tray = self.tray;
         let notice = self.notice.as_ref().map(|(t, e, _)| (t.clone(), *e));
-        let wide = ui.window_size().0 >= 840.0;
+        let wide = ui.window_size().0 >= 780.0;
 
         if self.recording && !ui.window_focused() {
             self.recording = false;
             self.publish();
         }
 
-        ui.column().w_fill().h_fill().gap(0).children(|ui| {
+        let pal = Palette::from_theme(&ui.theme());
+        let page_bg = Color::hex(pal.page_bg);
+        let page_border = Color::hex(pal.window_border);
+        ui.container(
+            Style::column()
+                .w_fill()
+                .h_fill()
+                .gap(0.0)
+                .bg(page_bg)
+                .border(1.0, page_border)
+                .rounded(14.0)
+                .overflow_hidden(),
+        )
+        .children(|ui| {
             self.titlebar(ui);
 
             ui.scroll().w_fill().h_fill().children(|ui| {
-                ui.column().w_fill().p(16).gap(12).children(|ui| {
+                ui.column().w_fill().p(12).gap(8).children(|ui| {
                     if !tray {
                         ui.alert(i18n::t(
                             "AppIndicator 托盘未连接，关闭窗口将退出应用。",
@@ -877,17 +957,13 @@ impl App for KeypopApp {
                     // 仅在异常/未授权时占用顶部空间
                     self.permissions_banner(ui);
 
-                    // 主区域：左（捕获 + 位置） / 右（外观）高度自然均衡
+                    // 主区域：左（捕获 + 位置） / 右（外观）严格顶底对齐
                     if wide {
-                        ui.row().w_fill().items_stretch().gap(14).children(|ui| {
-                            ui.column()
-                                .w_fill()
-                                .gap(12)
-                                .justify_between()
-                                .children(|ui| {
-                                    self.status_card(ui);
-                                    self.positioning(ui);
-                                });
+                        ui.row().w_fill().items_stretch().gap(10).children(|ui| {
+                            ui.column().w_fill().gap(8).children(|ui| {
+                                self.status_card(ui);
+                                self.positioning(ui);
+                            });
                             ui.column().w_fill().children(|ui| self.appearance_card(ui));
                         });
                     } else {
@@ -898,7 +974,7 @@ impl App for KeypopApp {
 
                     // 底部紧凑功能条：启动 / 隐私 / 诊断
                     if wide {
-                        ui.row().w_fill().items_stretch().gap(12).children(|ui| {
+                        ui.row().w_fill().items_stretch().gap(8).children(|ui| {
                             self.startup_card(ui);
                             self.privacy_card(ui);
                             self.diagnostics(ui);
@@ -909,7 +985,7 @@ impl App for KeypopApp {
                         self.diagnostics(ui);
                     }
 
-                    // 最近按键默认折叠，不撑高主界面
+                    // 最近按键默认折叠
                     if self.cfg.history {
                         ui.collapsible(i18n::t("最近按键", "Recent keys"))
                             .children(|ui| self.history_card(ui));
@@ -1094,13 +1170,19 @@ fn permission_change(previous: Option<u32>, current: u32, authorized: bool) -> O
 fn app_icon() -> cpui::Bitmap {
     cpui::Bitmap::from_png(include_bytes!("../assets/keypop.png")).expect("embedded Keypop icon")
 }
-fn options() -> Options {
+fn window_size(history: bool) -> (f32, f32) {
+    (860.0, if history { 620.0 } else { 592.0 })
+}
+
+fn options(history: bool) -> Options {
+    let (w, h) = window_size(history);
     Options::new("Keypop")
         .app_id("keypop")
         .icon(app_icon())
         .decorations(false)
-        .size(980, 700)
-        .min_size(460, 500)
+        .transparent(true)
+        .resizable(false)
+        .size(w, h)
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -1135,9 +1217,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     listener.set_nonblocking(true)?;
     let app = KeypopApp::new(listener);
     let result = if app.startup.is_some() {
-        cpui::run_in_background(options(), app)
+        cpui::run_in_background(options(app.cfg.history), app)
     } else {
-        cpui::run(options(), app)
+        cpui::run(options(app.cfg.history), app)
     };
     let _ = std::fs::remove_file(path);
     Ok(result?)
@@ -1213,6 +1295,123 @@ mod tests {
                     .collect();
                 std::fs::write(format!("{dir}/panel{width}-{monitors}.raw"), bytes).unwrap();
             }
+        }
+    }
+
+    #[test]
+    #[ignore = "generates screenshots and demo frames when KEYPOP_DEMO_OUTPUT is set"]
+    fn render_demo_frames() {
+        type Scenario = (
+            &'static str,
+            proto::Language,
+            &'static str,
+            &'static str,
+            f32,
+            bool,
+            &'static str,
+            u8,
+        );
+        let dir = std::env::var("KEYPOP_DEMO_OUTPUT").expect("KEYPOP_DEMO_OUTPUT must be set");
+        std::fs::create_dir_all(&dir).unwrap();
+        let (w, h) = (860usize, 620usize);
+        let scenarios: [Scenario; 6] = [
+            (
+                "01-zh-dark-ctrl-c",
+                proto::Language::ZhCn,
+                "#14141a",
+                "#ffffff",
+                0.94,
+                false,
+                "Ctrl + C",
+                7,
+            ),
+            (
+                "02-zh-dark-super-shift-t",
+                proto::Language::ZhCn,
+                "#14141a",
+                "#ffffff",
+                0.94,
+                false,
+                "Super + Shift + T",
+                7,
+            ),
+            (
+                "03-zh-glass",
+                proto::Language::ZhCn,
+                "#152347",
+                "#ffffff",
+                0.60,
+                false,
+                "Ctrl + Alt + L",
+                4,
+            ),
+            (
+                "04-zh-light",
+                proto::Language::ZhCn,
+                "#f4f5fa",
+                "#202132",
+                0.96,
+                true,
+                "Shift + Enter",
+                8,
+            ),
+            (
+                "05-en-dark",
+                proto::Language::En,
+                "#14141a",
+                "#ffffff",
+                0.94,
+                false,
+                "Ctrl + Shift + P",
+                7,
+            ),
+            (
+                "06-en-light",
+                proto::Language::En,
+                "#f4f5fa",
+                "#202132",
+                0.96,
+                true,
+                "Super + Space",
+                4,
+            ),
+        ];
+        for (name, lang, bg, fg, alpha, light_stage, key, anchor) in scenarios {
+            let cfg = Config {
+                language: lang,
+                appearance: proto::Appearance {
+                    bg_color: bg.into(),
+                    text_color: fg.into(),
+                    opacity: alpha,
+                    ..Default::default()
+                },
+                position: proto::Position {
+                    anchor: Some(anchor),
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let mut app = KeypopApp::with_config(None, cfg);
+            app.overlay = true;
+            app.tray = true;
+            app.scanning = false;
+            app.devices = 2;
+            app.monitors = 2;
+            app.locked = false;
+            app.preview_light_bg = light_stage;
+            app.preview = Some((key.into(), Instant::now()));
+            let mut ctx = cpui::Context::new(cpui::Theme::light());
+            let mut target = cpui::Offscreen::new(w as f32, h as f32, 1.0).unwrap();
+            for _ in 0..2 {
+                ctx.frame(&mut target, &mut app);
+            }
+            let bytes: Vec<u8> = target
+                .snapshot()
+                .pixels
+                .iter()
+                .flat_map(|p| p.to_le_bytes())
+                .collect();
+            std::fs::write(format!("{dir}/{name}.raw"), bytes).unwrap();
         }
     }
 

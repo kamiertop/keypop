@@ -32,114 +32,116 @@ impl KeypopApp {
     pub(super) fn status_card(&mut self, ui: &mut Ui<'_>) {
         let mut enabled = !self.cfg.paused;
         let mut mode = self.cfg.mode;
-        ui.card().children(|ui| {
-            ui.row()
-                .w_fill()
-                .items_center()
-                .justify_between()
-                .children(|ui| {
-                    ui.text(t("显示按键", "Show keys")).font_medium();
-                    ui.switch(&mut enabled, "");
+        let theme = ui.theme();
+        ui.container(soft_card(&theme, 12.0, 8.0).w_fill())
+            .children(|ui| {
+                ui.row()
+                    .w_fill()
+                    .items_center()
+                    .justify_between()
+                    .children(|ui| {
+                        ui.text(t("显示按键", "Show keys")).font_medium();
+                        ui.switch(&mut enabled, "");
+                    });
+                ui.segmented(&mut mode).children(|g| {
+                    g.item(DisplayMode::Combos, t("组合键", "Combos"));
+                    g.item(DisplayMode::Shortcuts, t("快捷键", "Shortcuts"));
+                    g.item(DisplayMode::All, t("全键盘", "All keys"));
                 });
-            ui.segmented(&mut mode).children(|g| {
-                g.item(DisplayMode::Combos, t("组合键", "Combos"));
-                g.item(DisplayMode::Shortcuts, t("快捷键", "Shortcuts"));
-                g.item(DisplayMode::All, t("全键盘", "All keys"));
-            });
-            match mode {
-                DisplayMode::Combos => {
+                match mode {
+                    DisplayMode::Combos => {
+                        ui.text(t(
+                            "只显示带修饰键的组合，如 Ctrl + C。",
+                            "Show only modifier combos such as Ctrl + C.",
+                        ))
+                        .text_sm()
+                        .muted();
+                    }
+                    DisplayMode::Shortcuts => {
+                        ui.text(t(
+                            "显示组合键，以及 Esc、Enter、方向键等功能键。",
+                            "Show combos plus special keys such as Esc, Enter, and arrows.",
+                        ))
+                        .text_sm()
+                        .muted();
+                    }
+                    DisplayMode::All => {
+                        ui.alert(t(
+                            "普通字符也会显示，输入密码前请暂停。",
+                            "Plain characters will be shown. Pause before typing passwords.",
+                        ))
+                        .warning();
+                    }
+                }
+                ui.separator();
+                ui.row()
+                    .w_fill()
+                    .items_center()
+                    .justify_between()
+                    .children(|ui| {
+                        ui.text(t("暂停 / 恢复", "Pause / Resume"));
+                        if ui
+                            .button(if self.recording {
+                                ts("取消录制", "Cancel")
+                            } else {
+                                self.cfg.pause_hotkey.replace('+', " + ")
+                            })
+                            .outline()
+                            .clicked()
+                        {
+                            if self.devices == 0 {
+                                self.notify(
+                                    t("请先连接可读取的键盘", "Connect a readable keyboard first"),
+                                    true,
+                                );
+                            } else {
+                                self.recording = !self.recording;
+                                self.publish();
+                            }
+                        }
+                    });
+                if self.recording {
                     ui.text(t(
-                        "只显示带修饰键的组合，如 Ctrl + C。",
-                        "Show only modifier combos such as Ctrl + C.",
+                        "按下修饰键和一个按键，Esc 取消。请避开系统快捷键。",
+                        "Press modifiers and a key, or Esc to cancel. Avoid system shortcuts.",
                     ))
                     .text_sm()
                     .muted();
                 }
-                DisplayMode::Shortcuts => {
-                    ui.text(t(
-                        "显示组合键，以及 Esc、Enter、方向键等功能键。",
-                        "Show combos plus special keys such as Esc, Enter, and arrows.",
-                    ))
-                    .text_sm()
-                    .muted();
-                }
-                DisplayMode::All => {
-                    ui.alert(t(
-                        "普通字符也会显示，输入密码前请暂停。",
-                        "Plain characters will be shown. Pause before typing passwords.",
-                    ))
-                    .warning();
-                }
-            }
-            ui.separator();
-            ui.row()
-                .w_fill()
-                .items_center()
-                .justify_between()
-                .children(|ui| {
-                    ui.text(t("暂停 / 恢复", "Pause / Resume"));
+                ui.row().gap(10).children(|ui| {
+                    if ui.button(t("测试弹窗", "Test popup")).primary().clicked() {
+                        self.test_popup();
+                    }
                     if ui
-                        .button(if self.recording {
-                            ts("取消录制", "Cancel")
+                        .button(if self.dragging {
+                            t("完成调整", "Done")
                         } else {
-                            self.cfg.pause_hotkey.replace('+', " + ")
+                            t("调整弹出位置", "Move overlay")
                         })
                         .outline()
                         .clicked()
                     {
-                        if self.devices == 0 {
+                        if self.overlay {
+                            self.send(Command::set_drag_mode(!self.dragging));
+                        } else {
                             self.notify(
-                                t("请先连接可读取的键盘", "Connect a readable keyboard first"),
+                                t(
+                                    "请先连接 Keypop 弹窗扩展",
+                                    "Connect the Keypop overlay extension first",
+                                ),
                                 true,
                             );
-                        } else {
-                            self.recording = !self.recording;
-                            self.publish();
                         }
                     }
                 });
-            if self.recording {
-                ui.text(t(
-                    "按下修饰键和一个按键，Esc 取消。请避开系统快捷键。",
-                    "Press modifiers and a key, or Esc to cancel. Avoid system shortcuts.",
-                ))
-                .text_sm()
-                .muted();
-            }
-            ui.row().gap(10).children(|ui| {
-                if ui.button(t("测试弹窗", "Test popup")).primary().clicked() {
-                    self.test_popup();
-                }
-                if ui
-                    .button(if self.dragging {
-                        t("完成调整", "Done")
-                    } else {
-                        t("调整弹出位置", "Move overlay")
-                    })
-                    .outline()
-                    .clicked()
-                {
-                    if self.overlay {
-                        self.send(Command::set_drag_mode(!self.dragging));
-                    } else {
-                        self.notify(
-                            t(
-                                "请先连接 Keypop 弹窗扩展",
-                                "Connect the Keypop overlay extension first",
-                            ),
-                            true,
-                        );
-                    }
+                if self.dragging {
+                    ui.text(t(
+                        "拖动悬浮框，松开后保存位置。",
+                        "Drag the overlay and release to save its position.",
+                    ))
+                    .text_sm();
                 }
             });
-            if self.dragging {
-                ui.text(t(
-                    "拖动悬浮框，松开后保存位置。",
-                    "Drag the overlay and release to save its position.",
-                ))
-                .text_sm();
-            }
-        });
         if enabled == self.cfg.paused {
             self.send(Command::set_paused(!enabled));
         }
@@ -152,7 +154,14 @@ impl KeypopApp {
         let mut pos = self.cfg.position;
         let border = ui.theme().border;
         let screen_bg = ui.theme().muted;
-        ui.card().gap(10).justify_between().children(|ui| {
+        let theme = ui.theme();
+        ui.container(
+            soft_card(&theme, 12.0, 8.0)
+                .w_fill()
+                .h_fill()
+                .justify_between(),
+        )
+        .children(|ui| {
             ui.row()
                 .w_fill()
                 .items_center()
@@ -186,8 +195,8 @@ impl KeypopApp {
             ui.container(
                 Style::column()
                     .w_fill()
-                    .h(132.0)
-                    .p(10.0)
+                    .h(116.0)
+                    .p(8.0)
                     .justify_between()
                     .bg(screen_bg)
                     .border(1.5, border)
@@ -255,102 +264,110 @@ impl KeypopApp {
     }
 
     pub(super) fn startup_card(&mut self, ui: &mut Ui<'_>) {
-        ui.card().w_fill().gap(8).children(|ui| {
-            ui.text(t("启动", "Startup")).font_semibold();
-            let mut startup = self.autostart;
-            ui.switch(&mut startup, t("登录后自动启动", "Start at login"));
-            if startup != self.autostart {
-                match setup::set_autostart(startup) {
-                    Ok(()) => self.autostart = startup,
-                    Err(e) => self.notify(e, true),
+        let theme = ui.theme();
+        ui.container(soft_card(&theme, 12.0, 6.0).w_fill())
+            .children(|ui| {
+                ui.text(t("启动", "Startup")).font_semibold();
+                let mut startup = self.autostart;
+                ui.switch(&mut startup, t("登录后自动启动", "Start at login"));
+                if startup != self.autostart {
+                    match setup::set_autostart(startup) {
+                        Ok(()) => self.autostart = startup,
+                        Err(e) => self.notify(e, true),
+                    }
                 }
-            }
-            let mut hidden = self.cfg.start_hidden;
-            ui.switch(&mut hidden, t("启动时收起到托盘", "Start hidden in tray"));
-            if hidden != self.cfg.start_hidden {
-                self.cfg.start_hidden = hidden;
-                self.mark_dirty();
-            }
-        });
-    }
-
-    pub(super) fn privacy_card(&mut self, ui: &mut Ui<'_>) {
-        ui.card().w_fill().gap(8).children(|ui| {
-            ui.text(t("隐私", "Privacy")).font_semibold();
-            let mut history = self.cfg.history;
-            ui.switch(&mut history, t("保留最近按键", "Keep recent keys"));
-            if history != self.cfg.history {
-                self.cfg.history = history;
-                self.clear_history();
-                self.dirty = true;
-                self.flush_config();
-            }
-            ui.text(t(
-                "仅存内存（50 条），锁屏时自动清空。",
-                "In-memory only (50 items), cleared on lock.",
-            ))
-            .text_sm()
-            .muted();
-        });
-    }
-
-    pub(super) fn diagnostics(&mut self, ui: &mut Ui<'_>) {
-        ui.card().w_fill().gap(8).children(|ui| {
-            ui.row()
-                .w_fill()
-                .items_center()
-                .justify_between()
-                .children(|ui| {
-                    ui.text(t("诊断", "Diagnostics")).font_semibold();
-                    ui.text(concat!("v", env!("CARGO_PKG_VERSION")))
-                        .text_sm()
-                        .muted();
-                });
-            let line = if is_zh() {
-                format!(
-                    "键盘 {} · 托盘{} · 弹窗{}",
-                    self.devices,
-                    if self.tray { "已连接" } else { "未连接" },
-                    self.extension_label()
-                )
-            } else {
-                format!(
-                    "Keys: {} · Tray: {} · OSD: {}",
-                    self.devices,
-                    if self.tray { "OK" } else { "Off" },
-                    self.extension_label()
-                )
-            };
-            ui.text(line).text_sm().muted();
-            ui.row().gap(6).children(|ui| {
-                if ui
-                    .button(t("重载配置", "Reload"))
-                    .outline()
-                    .small()
-                    .clicked()
-                {
-                    self.flush_config();
-                    self.send(Command::reload_config());
-                }
-                if ui
-                    .button(t("检测扩展", "Check"))
-                    .outline()
-                    .small()
-                    .clicked()
-                {
-                    self.check_extension(ui.waker());
-                }
-                if ui
-                    .button(t("重置热键", "Reset key"))
-                    .ghost()
-                    .small()
-                    .clicked()
-                {
-                    self.cfg.pause_hotkey = Config::default().pause_hotkey;
+                let mut hidden = self.cfg.start_hidden;
+                ui.switch(&mut hidden, t("启动时收起到托盘", "Start hidden in tray"));
+                if hidden != self.cfg.start_hidden {
+                    self.cfg.start_hidden = hidden;
                     self.mark_dirty();
                 }
             });
-        });
+    }
+
+    pub(super) fn privacy_card(&mut self, ui: &mut Ui<'_>) {
+        let theme = ui.theme();
+        ui.container(soft_card(&theme, 12.0, 6.0).w_fill())
+            .children(|ui| {
+                ui.text(t("隐私", "Privacy")).font_semibold();
+                let mut history = self.cfg.history;
+                ui.switch(&mut history, t("保留最近按键", "Keep recent keys"));
+                if history != self.cfg.history {
+                    self.cfg.history = history;
+                    self.clear_history();
+                    let (w, h) = crate::window_size(history);
+                    ui.set_window_size(w, h);
+                    self.dirty = true;
+                    self.flush_config();
+                }
+                ui.text(t(
+                    "仅存内存（50 条），锁屏时自动清空。",
+                    "In-memory only (50 items), cleared on lock.",
+                ))
+                .text_sm()
+                .muted();
+            });
+    }
+
+    pub(super) fn diagnostics(&mut self, ui: &mut Ui<'_>) {
+        let theme = ui.theme();
+        ui.container(soft_card(&theme, 12.0, 6.0).w_fill())
+            .children(|ui| {
+                ui.row()
+                    .w_fill()
+                    .items_center()
+                    .justify_between()
+                    .children(|ui| {
+                        ui.text(t("诊断", "Diagnostics")).font_semibold();
+                        ui.text(concat!("v", env!("CARGO_PKG_VERSION")))
+                            .text_sm()
+                            .muted();
+                    });
+                let line = if is_zh() {
+                    format!(
+                        "键盘 {} · 托盘{} · 弹窗{}",
+                        self.devices,
+                        if self.tray { "已连接" } else { "未连接" },
+                        self.extension_label()
+                    )
+                } else {
+                    format!(
+                        "Keys: {} · Tray: {} · OSD: {}",
+                        self.devices,
+                        if self.tray { "OK" } else { "Off" },
+                        self.extension_label()
+                    )
+                };
+                ui.text(line).text_sm().muted();
+                ui.row().gap(6).children(|ui| {
+                    if ui
+                        .button(t("重载配置", "Reload"))
+                        .outline()
+                        .small()
+                        .clicked()
+                    {
+                        self.flush_config();
+                        self.send(Command::reload_config());
+                    }
+                    if ui
+                        .button(t("检测扩展", "Check"))
+                        .outline()
+                        .small()
+                        .clicked()
+                    {
+                        self.check_extension(ui.waker());
+                    }
+                    if ui
+                        .button(t("重置热键", "Reset key"))
+                        .ghost()
+                        .small()
+                        .clicked()
+                    {
+                        self.cfg.pause_hotkey = Config::default().pause_hotkey;
+                        self.mark_dirty();
+                    }
+                });
+            });
     }
 
     pub(super) fn clear_history(&mut self) {

@@ -10,6 +10,8 @@ It splits cleanly into two small components:
 
 > **Requirement:** The top-bar tray icon requires the GNOME AppIndicator extension (`appindicatorsupport@rgcjonas.gmail.com`).
 
+![Keypop Demo](assets/demo.gif)
+
 ## Highlights
 
 - **Single-page desktop panel** with a custom title bar, live status badge, and instant **English / 简体中文** switching (`Auto` / `中` / `EN`).
@@ -28,7 +30,7 @@ It splits cleanly into two small components:
 Download the `.rpm` from the [Releases](https://github.com/kamiertop/keypop/releases) page, then run:
 
 ```bash
-sudo dnf install ./keypop-0.2.0-1.*.x86_64.rpm
+sudo dnf install ./keypop-0.2.1-1.*.x86_64.rpm
 ```
 
 Keyboard read access is preconfigured via `setgid input` (`2755 root:input`). After installing, **log out and log back in once**, then enable **Keypop** in GNOME Extensions.
@@ -159,7 +161,7 @@ node tests/overlay.mjs
 > dbus-run-session gnome-shell --nested --wayland   # older GNOME
 > ```
 
-More details: [fedora_gnome_rust_cpui.md](fedora_gnome_rust_cpui.md), [RELEASING.md](RELEASING.md), and [CHANGELOG.md](CHANGELOG.md).
+More details: [fedora_gnome_rust_cpui.md](fedora_gnome_rust_cpui.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing & Issues
 

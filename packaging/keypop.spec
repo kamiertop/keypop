@@ -1,5 +1,5 @@
 Name:           keypop
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        On-screen keystroke display for GNOME Wayland
 License:        MIT

@@ -10,6 +10,8 @@
 
 > **前置条件**：顶栏托盘图标需要启用 GNOME AppIndicator 扩展（`appindicatorsupport@rgcjonas.gmail.com`）。
 
+![Keypop 演示](assets/demo.gif)
+
 ## 软件特性
 
 - **一屏单页桌面面板**：自带自定义标题栏、实时状态徽章，支持 **简体中文 / English** 即时切换（`自动` / `中` / `EN`）。
@@ -28,7 +30,7 @@
 从 [Releases](https://github.com/kamiertop/keypop/releases) 下载 `.rpm` 后直接安装：
 
 ```bash
-sudo dnf install ./keypop-0.2.0-1.*.x86_64.rpm
+sudo dnf install ./keypop-0.2.1-1.*.x86_64.rpm
 ```
 
 包内已预置 `setgid input`（`2755 root:input`）读取权限，无需手动执行 `usermod`。安装后**注销并重新登录一次** GNOME，然后在扩展管理器中启用 **Keypop** 即可。
@@ -157,7 +159,7 @@ node tests/overlay.mjs
 > dbus-run-session gnome-shell --nested --wayland   # 较旧版本 GNOME
 > ```
 
-更多设计细节与发布说明请见 [fedora_gnome_rust_cpui.md](fedora_gnome_rust_cpui.md)、[RELEASING.md](RELEASING.md) 和 [CHANGELOG.md](CHANGELOG.md)。
+更多设计细节与发布说明请见 [fedora_gnome_rust_cpui.md](fedora_gnome_rust_cpui.md) 和 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 反馈与贡献
 
