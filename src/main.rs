@@ -1313,7 +1313,7 @@ mod tests {
         );
         let dir = std::env::var("KEYPOP_DEMO_OUTPUT").expect("KEYPOP_DEMO_OUTPUT must be set");
         std::fs::create_dir_all(&dir).unwrap();
-        let (w, h) = (860usize, 620usize);
+        let (w, h) = (860usize, 592usize);
         let scenarios: [Scenario; 6] = [
             (
                 "01-zh-dark-ctrl-c",
@@ -1378,6 +1378,7 @@ mod tests {
         ];
         for (name, lang, bg, fg, alpha, light_stage, key, anchor) in scenarios {
             let cfg = Config {
+                history: false,
                 language: lang,
                 appearance: proto::Appearance {
                     bg_color: bg.into(),
