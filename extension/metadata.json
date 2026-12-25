@@ -1,0 +1,16 @@
+{
+    "uuid": "keypop@gmail.com",
+    "name": "Keypop",
+    "description": "On-screen keystrokes for the Keypop desktop app (keypop-gui).",
+    "shell-version": [
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50",
+        "51"
+    ],
+    "url": "https://github.com/kamiertop/keypop",
+    "version": 5
+}

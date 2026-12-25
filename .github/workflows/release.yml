@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build & Publish Release (Fedora)
+    runs-on: ubuntu-latest
+    container: fedora:42
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify tag matches Cargo.toml version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)"
+          if [[ "$TAG" != "v$VERSION" ]]; then
+            echo "Tag ($TAG) does not match Cargo.toml version (v$VERSION)" >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Install Fedora build dependencies
+        run: |
+          dnf install -y \
+            gcc \
+            git \
+            tar \
+            zip \
+            unzip \
+            findutils \
+            python3 \
+            nodejs \
+            rpm-build \
+            pkgconf-pkg-config \
+            wayland-devel \
+            fontconfig-devel \
+            libxkbcommon-devel \
+            xkeyboard-config \
+            dbus-devel \
+            curl
+
+      - name: Install Rust 1.89 toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.89"
+          components: rustfmt, clippy
+
+      - name: Run checks and build tarball + extension zip
+        run: |
+          ./packaging/release.sh
+
+      - name: Build RPM package
+        run: |
+          mkdir -p target/release
+          HOST="$(rustc -vV | awk '/^host:/ {print $2}')"
+          cp "target/$HOST/release/keypop-gui" target/release/keypop-gui
+          ./packaging/make-rpm.sh --no-build
+
+      - name: Collect release assets and checksums
+        run: |
+          mkdir -p release-assets
+          cp "dist/${GITHUB_REF_NAME}-x86_64-unknown-linux-gnu/"*.tar.gz release-assets/
+          cp "dist/${GITHUB_REF_NAME}-x86_64-unknown-linux-gnu/"*.shell-extension.zip release-assets/
+          cp target/rpm/keypop-*.rpm release-assets/
+          (cd release-assets && sha256sum * > SHA256SUMS)
+          ls -lh release-assets/
+          cat release-assets/SHA256SUMS
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

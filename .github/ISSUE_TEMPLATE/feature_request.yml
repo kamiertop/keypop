@@ -1,0 +1,32 @@
+name: Feature Request / 功能建议
+description: Suggest an improvement or new feature / 提出新功能或改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share your idea in **English** or **中文**!
+        欢迎使用**英文**或**中文**提交建议！
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation / 背景与痛点
+      description: What problem would this solve, or what workflow would it improve? / 这个需求解决什么问题，或改善什么使用场景？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      description: Describe how you'd like it to work. / 描述你期望的交互或功能行为。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered / 替代方案 (Optional / 可选)
+      description: Any workarounds or other approaches you've tried? / 是否尝试过其他临时方案？

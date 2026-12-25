@@ -1,0 +1,68 @@
+name: Bug Report / 问题反馈
+description: Report a bug or unexpected behavior / 反馈 Bug 或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue! Feel free to write in **English** or **中文**.
+        感谢反馈问题！你可以使用**英文**或**中文**填写。
+
+  - type: input
+    id: version
+    attributes:
+      label: Keypop & Extension Version / Keypop 与扩展版本
+      description: Output of `~/.local/bin/keypop-gui --version` and `gnome-extensions info keypop@gmail.com`
+      placeholder: "e.g. keypop-gui 0.2.0 / extension v5"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 系统环境
+      description: Distro, GNOME Shell version, session type (Wayland/X11) / 发行版、GNOME Shell 版本、会话类型
+      placeholder: "e.g. Fedora 43, GNOME Shell 49, Wayland"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: history_count
+    attributes:
+      label: Recent Keys Count / 「最近按键」记录次数
+      description: For duplicate/popup issues, how many times did the key appear in Recent Keys? / 若为重复弹出问题，面板「最近按键」里出现几次？
+      options:
+        - N/A / 不适用
+        - Once / 1 次
+        - Twice or more / 2 次或以上
+        - Not checked / 暂未确认
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      description: Which keys or actions trigger the problem? / 按下哪些快捷键或执行哪些操作会触发？
+      placeholder: |
+        1. Set mode to Shortcuts / 模式设为「快捷键」
+        2. Press ... / 按下 ...
+        3. Observe ... / 观察到 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs Actual Behavior / 预期与实际表现
+      placeholder: |
+        Expected / 预期: ...
+        Actual / 实际: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots / 日志或截图 (Optional / 可选)
+      description: Attach relevant logs (`journalctl /usr/bin/gnome-shell -n 50`) or config (remove anything sensitive).
+      render: shell
