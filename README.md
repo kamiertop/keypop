@@ -30,7 +30,7 @@ It splits cleanly into two small components:
 Download the `.rpm` from the [Releases](https://github.com/kamiertop/keypop/releases) page, then run:
 
 ```bash
-sudo dnf install ./keypop-0.2.1-1.*.x86_64.rpm
+sudo dnf install ./keypop-0.2.2-1.*.x86_64.rpm
 ```
 
 Keyboard read access is preconfigured via `setgid input` (`2755 root:input`). After installing, **log out and log back in once**, then enable **Keypop** in GNOME Extensions.

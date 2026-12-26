@@ -238,6 +238,8 @@ pub struct Config {
     pub pause_hotkey: String,
     pub start_hidden: bool,
     pub history: bool,
+    /// 单独按下并松开修饰键（Super / Ctrl / Shift / Alt）时也显示。
+    pub solo_modifiers: bool,
     /// 界面语言（`auto` / `zh-CN` / `en`）。
     pub language: Language,
     /// 弹出位置。
@@ -253,6 +255,7 @@ impl Default for Config {
         Self {
             start_hidden: false,
             history: true,
+            solo_modifiers: false,
             language: Language::Auto,
             paused: false,
             mode: DisplayMode::Shortcuts,

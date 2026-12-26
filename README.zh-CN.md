@@ -30,7 +30,7 @@
 从 [Releases](https://github.com/kamiertop/keypop/releases) 下载 `.rpm` 后直接安装：
 
 ```bash
-sudo dnf install ./keypop-0.2.1-1.*.x86_64.rpm
+sudo dnf install ./keypop-0.2.2-1.*.x86_64.rpm
 ```
 
 包内已预置 `setgid input`（`2755 root:input`）读取权限，无需手动执行 `usermod`。安装后**注销并重新登录一次** GNOME，然后在扩展管理器中启用 **Keypop** 即可。

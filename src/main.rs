@@ -936,65 +936,63 @@ impl App for KeypopApp {
         .children(|ui| {
             self.titlebar(ui);
 
-            ui.scroll().w_fill().h_fill().children(|ui| {
-                ui.column().w_fill().p(12).gap(8).children(|ui| {
-                    if !tray {
-                        ui.alert(i18n::t(
-                            "AppIndicator 托盘未连接，关闭窗口将退出应用。",
-                            "AppIndicator tray is unavailable. Closing this window will quit Keypop.",
-                        ))
-                        .warning();
-                    }
-                    if let Some((text, error)) = notice {
-                        let alert = ui.alert(text);
-                        if error {
-                            alert.danger();
-                        } else {
-                            alert.success();
-                        }
-                    }
-
-                    // 仅在异常/未授权时占用顶部空间
-                    self.permissions_banner(ui);
-
-                    // 主区域：左（捕获 + 位置） / 右（外观）严格顶底对齐
-                    if wide {
-                        ui.row().w_fill().items_stretch().gap(10).children(|ui| {
-                            ui.column().w_fill().gap(8).children(|ui| {
-                                self.status_card(ui);
-                                self.positioning(ui);
-                            });
-                            ui.column().w_fill().children(|ui| self.appearance_card(ui));
-                        });
+            ui.column().w_fill().h_fill().p(12).gap(8).children(|ui| {
+                if !tray {
+                    ui.alert(i18n::t(
+                        "AppIndicator 托盘未连接，关闭窗口将退出应用。",
+                        "AppIndicator tray is unavailable. Closing this window will quit Keypop.",
+                    ))
+                    .warning();
+                }
+                if let Some((text, error)) = notice {
+                    let alert = ui.alert(text);
+                    if error {
+                        alert.danger();
                     } else {
-                        self.status_card(ui);
-                        self.appearance_card(ui);
-                        self.positioning(ui);
+                        alert.success();
                     }
+                }
 
-                    // 底部紧凑功能条：启动 / 隐私 / 诊断
-                    if wide {
-                        ui.row().w_fill().items_stretch().gap(8).children(|ui| {
-                            self.startup_card(ui);
-                            self.privacy_card(ui);
-                            self.diagnostics(ui);
+                // 仅在异常/未授权时占用顶部空间
+                self.permissions_banner(ui);
+
+                // 主区域：左（捕获 + 位置） / 右（外观）严格顶底对齐
+                if wide {
+                    ui.row().w_fill().items_stretch().gap(10).children(|ui| {
+                        ui.column().w_fill().gap(8).children(|ui| {
+                            self.status_card(ui);
+                            self.positioning(ui);
                         });
-                    } else {
+                        ui.column().w_fill().children(|ui| self.appearance_card(ui));
+                    });
+                } else {
+                    self.status_card(ui);
+                    self.appearance_card(ui);
+                    self.positioning(ui);
+                }
+
+                // 底部紧凑功能条：启动 / 隐私 / 诊断
+                if wide {
+                    ui.row().w_fill().items_stretch().gap(8).children(|ui| {
                         self.startup_card(ui);
                         self.privacy_card(ui);
                         self.diagnostics(ui);
-                    }
+                    });
+                } else {
+                    self.startup_card(ui);
+                    self.privacy_card(ui);
+                    self.diagnostics(ui);
+                }
 
-                    // 最近按键默认折叠
-                    if self.cfg.history {
-                        ui.collapsible(i18n::t("最近按键", "Recent keys"))
-                            .children(|ui| self.history_card(ui));
-                    }
+                // 最近按键默认折叠
+                if self.cfg.history {
+                    ui.collapsible(i18n::t("最近按键", "Recent keys"))
+                        .children(|ui| self.history_card(ui));
+                }
 
-                    if self.dirty {
-                        wake_after(SAVE_DEBOUNCE, &self.save_timer, ui.waker());
-                    }
-                });
+                if self.dirty {
+                    wake_after(SAVE_DEBOUNCE, &self.save_timer, ui.waker());
+                }
             });
         });
     }
@@ -1171,7 +1169,7 @@ fn app_icon() -> cpui::Bitmap {
     cpui::Bitmap::from_png(include_bytes!("../assets/keypop.png")).expect("embedded Keypop icon")
 }
 fn window_size(history: bool) -> (f32, f32) {
-    (860.0, if history { 620.0 } else { 592.0 })
+    (860.0, if history { 649.0 } else { 621.0 })
 }
 
 fn options(history: bool) -> Options {
@@ -1313,7 +1311,7 @@ mod tests {
         );
         let dir = std::env::var("KEYPOP_DEMO_OUTPUT").expect("KEYPOP_DEMO_OUTPUT must be set");
         std::fs::create_dir_all(&dir).unwrap();
-        let (w, h) = (860usize, 592usize);
+        let (w, h) = (860usize, 621usize);
         let scenarios: [Scenario; 6] = [
             (
                 "01-zh-dark-ctrl-c",

@@ -73,6 +73,13 @@ impl KeypopApp {
                         .warning();
                     }
                 }
+                let mut solo = self.cfg.solo_modifiers;
+                ui.switch(&mut solo, t("单独显示修饰键", "Show standalone modifiers"));
+                if solo != self.cfg.solo_modifiers {
+                    self.cfg.solo_modifiers = solo;
+                    self.dirty = true;
+                    self.flush_config();
+                }
                 ui.separator();
                 ui.row()
                     .w_fill()

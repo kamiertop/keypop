@@ -126,6 +126,8 @@ pub struct Engine {
     pub cfg: Config,
     /// 当前按住的修饰键（按下顺序）。
     held: Vec<Mod>,
+    /// 仅按下了修饰键且尚未触发任何其他键时记录该修饰键，用于松开时单独显示。
+    solo_mod: Option<Mod>,
     last: Option<Last>,
     /// 全键盘模式下正在拼接的字符行。
     line: String,
@@ -141,6 +143,7 @@ impl Engine {
             xkb: KeyTranslator::system(),
             cfg,
             held: Vec::new(),
+            solo_mod: None,
             last: None,
             line: String::new(),
             line_ts: 0,
@@ -158,6 +161,7 @@ impl Engine {
     pub fn set_config(&mut self, cfg: Config) {
         self.hotkey = Hotkey::parse(&cfg.pause_hotkey);
         self.cfg = cfg;
+        self.solo_mod = None;
         self.last = None;
         self.line.clear();
     }
@@ -167,9 +171,11 @@ impl Engine {
         if let Some(m) = Mod::from_code(code) {
             match value {
                 1 => {
+                    let was_empty = self.held.is_empty();
                     if !self.held.contains(&m) {
                         self.held.push(m);
                     }
+                    self.solo_mod = if was_empty { Some(m) } else { None };
                     if let Some(xkb) = &mut self.xkb {
                         xkb.press(code);
                     }
@@ -179,10 +185,38 @@ impl Engine {
                     if let Some(xkb) = &mut self.xkb {
                         xkb.release(code);
                     }
+                    let solo = self.solo_mod.take();
+                    if solo == Some(m)
+                        && self.held.is_empty()
+                        && self.cfg.solo_modifiers
+                        && !self.cfg.paused
+                        && !self.recording
+                    {
+                        self.line.clear();
+                        let text = m.name().to_string();
+                        self.last = Some(Last {
+                            text: text.clone(),
+                            kind: KeyKind::Special,
+                            code,
+                            label: text.clone(),
+                            ts,
+                            repeat: 1,
+                        });
+                        return Some(Event::Broadcast(Message::key(
+                            text,
+                            KeyKind::Special,
+                            1,
+                            ts,
+                        )));
+                    }
                 }
                 _ => {}
             }
             return None;
+        }
+
+        if value == 1 {
+            self.solo_mod = None;
         }
 
         match value {
@@ -499,6 +533,26 @@ mod tests {
         assert!(!h.matches(&[Mod::Ctrl], "Pause"));
         assert!(!h.matches(&[Mod::Ctrl, Mod::Alt], "Esc"));
     }
+    #[test]
+    fn solo_modifier_fires_on_release_only_when_enabled() {
+        let mut e = engine(DisplayMode::Shortcuts);
+        let out = vec![e.on_raw(125, 1, 1000), e.on_raw(125, 0, 1100)];
+        assert!(msgs(out).is_empty());
+
+        e.cfg.solo_modifiers = true;
+        let out = vec![e.on_raw(125, 1, 2000), e.on_raw(125, 0, 2100)];
+        assert_eq!(msgs(out), ["Super"]);
+
+        // 组合键不会额外触发单独修饰键
+        let out = vec![
+            e.on_raw(125, 1, 3000),
+            e.on_raw(20, 1, 3050),
+            e.on_raw(20, 0, 3100),
+            e.on_raw(125, 0, 3150),
+        ];
+        assert_eq!(msgs(out), ["Super + T"]);
+    }
+
     #[test]
     fn record_shortcut_and_cancel_without_broadcast() {
         let mut e = engine(DisplayMode::All);
