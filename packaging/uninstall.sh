@@ -16,7 +16,7 @@ elif [[ -d "$ext" ]]; then
     done
     rmdir "$ext" 2>/dev/null || echo "扩展目录含其他文件，已保留。"
 fi
-rm -f -- "$HOME/.local/bin/keypop-gui" "$share/applications/keypop.desktop" \
+rm -f -- "$HOME/.local/bin/keypop" "$share/applications/keypop.desktop" \
     "$share/icons/hicolor/scalable/apps/keypop.svg"
 rm -f -- "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/keypop.desktop"
 echo "已卸载 Keypop。用户配置和旧扩展备份已保留。"

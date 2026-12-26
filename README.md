@@ -5,7 +5,7 @@
 **Keypop** is a lightweight on-screen keystroke display built for **Fedora GNOME (Wayland)** — designed for screencasts, tutorials, and live demos.
 
 It splits cleanly into two small components:
-- **`keypop-gui`** (Rust + `cpui`): Captures keyboard events read-only from `evdev`, translates them with `xkbcommon`, renders the single-page settings panel, and manages the AppIndicator tray icon.
+- **`keypop`** (Rust + `cpui`): Captures keyboard events read-only from `evdev`, translates them with `xkbcommon`, renders the single-page settings panel, and manages the AppIndicator tray icon.
 - **Keypop GNOME Shell extension** (`extension/`): Displays the non-focus-stealing keystroke overlay on the Wayland compositor and handles monitor-aware positioning and drag-to-place.
 
 > **Requirement:** The top-bar tray icon requires the GNOME AppIndicator extension (`appindicatorsupport@rgcjonas.gmail.com`).
@@ -30,7 +30,7 @@ It splits cleanly into two small components:
 Download the `.rpm` from the [Releases](https://github.com/kamiertop/keypop/releases) page, then run:
 
 ```bash
-sudo dnf install ./keypop-0.2.2-1.*.x86_64.rpm
+sudo dnf install ./keypop-0.3.0-1.*.x86_64.rpm
 ```
 
 Keyboard read access is preconfigured via `setgid input` (`2755 root:input`). After installing, **log out and log back in once**, then enable **Keypop** in GNOME Extensions.
@@ -60,7 +60,7 @@ cd keypop
 ./packaging/install.sh
 ```
 
-`install.sh` builds and installs `~/.local/bin/keypop-gui`, the desktop menu entry, and the matching GNOME extension (existing extension directories are backed up; symlinks pointing to this repo are preserved).
+`install.sh` builds and installs `~/.local/bin/keypop`, the desktop menu entry, and the matching GNOME extension (existing extension directories are backed up; symlinks pointing to this repo are preserved).
 
 ### First Run & Permissions
 
@@ -91,7 +91,7 @@ Settings are stored at `~/.config/keypop/config.toml`.
 - **No tray icon**: Verify AppIndicator is enabled: `gnome-extensions info appindicatorsupport@rgcjonas.gmail.com`.
 - **No overlay popup**: Verify the extension is enabled and matches your app version: `gnome-extensions info keypop@gmail.com`. Log out and back in after updating `extension/`.
 - **No keyboard detected**: Check the permission banner at the top of Keypop or expand authorization. Quit and reopen Keypop completely after authorizing.
-- **Check version**: `~/.local/bin/keypop-gui --version` (exits without starting capture).
+- **Check version**: `~/.local/bin/keypop --version` (exits without starting capture).
 
 ### Uninstall
 
@@ -110,7 +110,7 @@ src/capture.rs ──► src/runtime.rs (dedicated thread)
                         ├── src/xkb.rs    (xkbcommon layout translation)
                         └── src/session.rs (GNOME ScreenSaver lock monitoring)
                         │
-                        ▼  JSON Lines over $XDG_RUNTIME_DIR/keypop-gui.sock (0600)
+                        ▼  JSON Lines over $XDG_RUNTIME_DIR/keypop.sock (0600)
                 extension/extension.js (GNOME Shell overlay, verified by Shell PID)
 ```
 

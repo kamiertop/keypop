@@ -68,7 +68,7 @@ async fn serve_client(stream: UnixStream, handle: Arc<ServerHandle>) -> std::io:
     // 重复启动只允许唤起面板。按键流仅发给当前会话的 GNOME Shell 进程。
     let peer = stream.peer_cred()?.pid();
     let (reader, mut writer) = stream.into_split();
-    let mut reader = BufReader::new(reader);
+    let mut reader = BufReader::with_capacity(2048, reader);
     let mut first = String::new();
     let mut input = (&mut reader).take(4096);
     let handshake = tokio::time::timeout(

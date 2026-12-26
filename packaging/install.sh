@@ -18,8 +18,8 @@ esac
 say()  { printf '\n\033[1;32m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
 ask()  { local def="$1" a=""; shift; read -r -p "$* [y/N] " a || return 1; [[ "${a^^}" == "$def" ]]; }
 
-if [[ -f bin/keypop-gui ]]; then
-    binary=bin/keypop-gui
+if [[ -f bin/keypop ]]; then
+    binary=bin/keypop
     "$binary" --version
 else
     # ---------------------------------------------------------------- 系统依赖
@@ -40,10 +40,10 @@ else
     # ---------------------------------------------------------------- 编译 + 安装
     say "编译 release 版本"
     cargo build --locked --release --target-dir target
-    binary=target/release/keypop-gui
+    binary=target/release/keypop
 fi
 
-say "安装 keypop-gui 到 ~/.local/bin"
+say "安装 keypop 到 ~/.local/bin"
 install -Dm755 -t ~/.local/bin "$binary"
 install -Dm644 assets/keypop.svg "$HOME/.local/share/icons/hicolor/scalable/apps/keypop.svg"
 
@@ -53,7 +53,7 @@ install -Dm644 /dev/stdin ~/.local/share/applications/keypop.desktop <<EOF
 Type=Application
 Name=Keypop
 Comment=屏幕按键显示：录屏 / 演示时在屏幕上显示按下的快捷键
-Exec="$HOME/.local/bin/keypop-gui"
+Exec="$HOME/.local/bin/keypop"
 Icon=keypop
 Terminal=false
 Categories=Utility;
@@ -61,14 +61,14 @@ StartupWMClass=keypop
 EOF
 
 # ---------------------------------------------------------------- 键盘权限
-APP="$HOME/.local/bin/keypop-gui"
+APP="$HOME/.local/bin/keypop"
 app_authorized() {
     [[ "$(stat -c '%U %G %a' "$APP" 2>/dev/null)" == "$USER input 2750" ]]
 }
 
 say "授权读取键盘（需要 sudo 一次）"
 if ((SKIP_AUTH)); then
-    echo "按 --no-auth 跳过。没有权限时 keypop-gui 里也有「授权读取键盘」按钮。"
+    echo "按 --no-auth 跳过。没有权限时 keypop 里也有「授权读取键盘」按钮。"
 else
     if ask Y "现在把 $APP 设为 input 组的 setgid 程序？"; then
         sudo chgrp input "$APP" && sudo chmod 2750 "$APP"
@@ -78,7 +78,7 @@ else
             echo "未生效，请检查：$(ls -l "$APP")"
         fi
     else
-        echo "跳过。之后可在 keypop-gui 里点「授权读取键盘」。"
+        echo "跳过。之后可在 keypop 里点「授权读取键盘」。"
     fi
 fi
 

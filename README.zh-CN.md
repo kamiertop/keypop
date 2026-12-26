@@ -5,7 +5,7 @@
 **Keypop** 是一款专为 **Fedora GNOME（Wayland）** 设计的轻量级按键显示工具，适合录屏、教程制作和现场演示。
 
 整个项目由两个清晰的组件组成：
-- **`keypop-gui`**（Rust + `cpui`）：以只读方式通过 `evdev` 捕获按键，用 `xkbcommon` 翻译键位，提供单页设置面板与 AppIndicator 托盘菜单。
+- **`keypop`**（Rust + `cpui`）：以只读方式通过 `evdev` 捕获按键，用 `xkbcommon` 翻译键位，提供单页设置面板与 AppIndicator 托盘菜单。
 - **Keypop GNOME Shell 扩展**（`extension/`）：在 Wayland 合成器顶层显示不抢焦点的按键弹窗，并负责多显示器对齐与拖动定位。
 
 > **前置条件**：顶栏托盘图标需要启用 GNOME AppIndicator 扩展（`appindicatorsupport@rgcjonas.gmail.com`）。
@@ -30,7 +30,7 @@
 从 [Releases](https://github.com/kamiertop/keypop/releases) 下载 `.rpm` 后直接安装：
 
 ```bash
-sudo dnf install ./keypop-0.2.2-1.*.x86_64.rpm
+sudo dnf install ./keypop-0.3.0-1.*.x86_64.rpm
 ```
 
 包内已预置 `setgid input`（`2755 root:input`）读取权限，无需手动执行 `usermod`。安装后**注销并重新登录一次** GNOME，然后在扩展管理器中启用 **Keypop** 即可。
@@ -58,7 +58,7 @@ cd keypop
 ./packaging/install.sh
 ```
 
-脚本会构建并安装 `~/.local/bin/keypop-gui`、应用菜单项与配套 GNOME 扩展（已有扩展目录会先备份，指向本仓库的软链接会保留）。
+脚本会构建并安装 `~/.local/bin/keypop`、应用菜单项与配套 GNOME 扩展（已有扩展目录会先备份，指向本仓库的软链接会保留）。
 
 ### 首次运行与授权
 
@@ -89,7 +89,7 @@ cd keypop
 - **没有顶栏图标**：检查 AppIndicator 是否启用：`gnome-extensions info appindicatorsupport@rgcjonas.gmail.com`。
 - **没有按键弹窗**：运行 `gnome-extensions info keypop@gmail.com` 确认扩展已启用且版本配套。更新 `extension/` 后需注销再登录。
 - **无键盘**：检查顶部的权限提示条并完成授权，授权后务必彻底退出再重新打开。
-- **核对版本**：`~/.local/bin/keypop-gui --version`（不会启动捕获）。
+- **核对版本**：`~/.local/bin/keypop --version`（不会启动捕获）。
 
 ### 卸载
 
@@ -108,7 +108,7 @@ src/capture.rs ──► src/runtime.rs（独立输入线程）
                         ├── src/xkb.rs   （xkbcommon 布局翻译）
                         └── src/session.rs（GNOME 屏保锁屏监听）
                         │
-                        ▼  JSON Lines（$XDG_RUNTIME_DIR/keypop-gui.sock，权限 0600）
+                        ▼  JSON Lines（$XDG_RUNTIME_DIR/keypop.sock，权限 0600）
                 extension/extension.js（GNOME Shell 弹窗，校验 Shell PID）
 ```
 

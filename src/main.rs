@@ -137,7 +137,7 @@ fn wake_after(delay: Duration, slot: &Arc<AtomicBool>, waker: cpui::Waker) {
 impl KeypopApp {
     fn new(listener: UnixListener) -> Self {
         let cfg = load_config().unwrap_or_else(|e| {
-            eprintln!("keypop-gui: 读取配置失败，使用默认值: {e}");
+            eprintln!("keypop: 读取配置失败，使用默认值: {e}");
             Config::default()
         });
         i18n::set(cfg.language);
@@ -661,6 +661,7 @@ impl KeypopApp {
                 if lang != self.cfg.language {
                     self.cfg.language = lang;
                     i18n::set(lang);
+                    self.check_extension(ui.waker());
                     self.dirty = true;
                     self.flush_config();
                 }
@@ -1169,7 +1170,7 @@ fn app_icon() -> cpui::Bitmap {
     cpui::Bitmap::from_png(include_bytes!("../assets/keypop.png")).expect("embedded Keypop icon")
 }
 fn window_size(history: bool) -> (f32, f32) {
-    (860.0, if history { 649.0 } else { 621.0 })
+    (860.0, if history { 638.0 } else { 610.0 })
 }
 
 fn options(history: bool) -> Options {
@@ -1311,7 +1312,7 @@ mod tests {
         );
         let dir = std::env::var("KEYPOP_DEMO_OUTPUT").expect("KEYPOP_DEMO_OUTPUT must be set");
         std::fs::create_dir_all(&dir).unwrap();
-        let (w, h) = (860usize, 621usize);
+        let (w, h) = (860usize, 610usize);
         let scenarios: [Scenario; 6] = [
             (
                 "01-zh-dark-ctrl-c",

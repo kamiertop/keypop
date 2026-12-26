@@ -17,7 +17,7 @@ import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const SOCKET_NAME = 'keypop-gui.sock';
+const SOCKET_NAME = 'keypop.sock';
 const RETRY_MIN_MS = 500;
 
 // 主程序 不可用时的兜底外观

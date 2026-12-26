@@ -222,7 +222,7 @@ pub fn extension_status() -> Result<String, String> {
         .lines()
         .any(|line| line == crate::proto::EXTENSION_UUID)
     {
-        Ok(ts("已启用，弹窗连接异常", "Enabled, overlay disconnected"))
+        Ok(ts("已启用·未连", "Enabled·Off"))
     } else if extension_installed() {
         Ok(ts(
             "已安装，未启用或尚未加载",
@@ -253,7 +253,7 @@ mod tests {
     fn unauthorized_binary_is_reported_as_such() {
         let exe = std::env::current_exe().unwrap();
         assert!(!app_authorized(&exe));
-        assert!(!app_authorized(Path::new("/nonexistent/keypop-gui")));
+        assert!(!app_authorized(Path::new("/nonexistent/keypop")));
     }
     #[test]
     fn autostart_is_opt_in_and_removable() {

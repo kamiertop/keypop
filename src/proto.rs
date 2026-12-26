@@ -17,19 +17,19 @@ use serde::{Deserialize, Serialize};
 /// 软件名，同时用作配置目录名（`~/.config/keypop`）。
 pub const APP_NAME: &str = "keypop";
 /// Unix Socket 文件名。
-pub const SOCKET_NAME: &str = "keypop-gui.sock";
+pub const SOCKET_NAME: &str = "keypop.sock";
 /// GNOME Shell 扩展 uuid。
 pub const EXTENSION_UUID: &str = "keypop@gmail.com";
 
-/// Unix Socket 路径：`$XDG_RUNTIME_DIR/keypop-gui.sock`，按当前用户天然隔离。
+/// Unix Socket 路径：`$XDG_RUNTIME_DIR/keypop.sock`，按当前用户天然隔离。
 ///
-/// 极少数没有 `XDG_RUNTIME_DIR` 的环境（纯 tty、ssh）退化为 `/tmp/keypop-gui-<USER>.sock`。
+/// 极少数没有 `XDG_RUNTIME_DIR` 的环境（纯 tty、ssh）退化为 `/tmp/keypop-<USER>.sock`。
 pub fn socket_path() -> PathBuf {
     if let Some(dir) = std::env::var_os("XDG_RUNTIME_DIR") {
         return Path::new(&dir).join(SOCKET_NAME);
     }
     let user = std::env::var("USER").unwrap_or_else(|_| "anon".to_string());
-    std::env::temp_dir().join(format!("keypop-gui-{user}.sock"))
+    std::env::temp_dir().join(format!("keypop-{user}.sock"))
 }
 
 /// 配置目录：`~/.config/keypop`。

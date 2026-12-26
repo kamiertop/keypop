@@ -2,7 +2,7 @@
 # 构建 Keypop RPM 安装包（Fedora / RHEL 系）。
 #
 #   ./packaging/make-rpm.sh           构建 release 并打包 RPM 到 target/rpm/
-#   ./packaging/make-rpm.sh --no-build 复用已有 target/release/keypop-gui 直接打包
+#   ./packaging/make-rpm.sh --no-build 复用已有 target/release/keypop 直接打包
 #
 set -euo pipefail
 
@@ -20,7 +20,7 @@ if ((NO_BUILD == 0)); then
     cargo build --locked --release
 fi
 
-BIN="target/release/keypop-gui"
+BIN="target/release/keypop"
 [[ -x "$BIN" ]] || { echo "未找到 $BIN，请先编译 release 版本。" >&2; exit 1; }
 
 VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)"
@@ -32,7 +32,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 mkdir -p "$WORK"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS,tmp}
 
-cp "$BIN" "$WORK/SOURCES/keypop-gui"
+cp "$BIN" "$WORK/SOURCES/keypop"
 cp -r assets extension LICENSE README.md README.zh-CN.md CHANGELOG.md "$WORK/SOURCES/"
 cat >"$WORK/SOURCES/keypop.desktop" <<'EOF'
 [Desktop Entry]
@@ -40,7 +40,7 @@ Type=Application
 Name=Keypop
 Comment=On-screen keystroke display for GNOME Wayland
 Comment[zh_CN]=适用于 GNOME Wayland 的屏幕按键显示工具
-Exec=/usr/bin/keypop-gui
+Exec=/usr/bin/keypop
 Icon=keypop
 Terminal=false
 Categories=Utility;

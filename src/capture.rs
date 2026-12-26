@@ -50,6 +50,7 @@ impl Devices {
                 let tracked = path.clone();
                 if thread::Builder::new()
                     .name("keypop-input".into())
+                    .stack_size(256 * 1024)
                     .spawn(move || {
                         while let Ok(events) = device.fetch_events() {
                             for ev in events {
@@ -115,7 +116,7 @@ impl Devices {
 pub fn spawn(
     locked: watch::Receiver<bool>,
 ) -> (mpsc::Receiver<RawKey>, watch::Receiver<Option<u32>>) {
-    let (keys, rx) = mpsc::channel(512);
+    let (keys, rx) = mpsc::channel(64);
     let (count, counts) = watch::channel(None);
     let devices = Arc::new(Devices {
         keys,
@@ -123,13 +124,16 @@ pub fn spawn(
         paths: Mutex::default(),
         locked,
     });
-    thread::spawn(move || {
-        while !devices.keys.is_closed() {
-            if devices.watch().is_err() {
-                devices.scan();
-                thread::sleep(Duration::from_secs(10));
+    let _ = thread::Builder::new()
+        .name("keypop-inotify".into())
+        .stack_size(256 * 1024)
+        .spawn(move || {
+            while !devices.keys.is_closed() {
+                if devices.watch().is_err() {
+                    devices.scan();
+                    thread::sleep(Duration::from_secs(10));
+                }
             }
-        }
-    });
+        });
     (rx, counts)
 }

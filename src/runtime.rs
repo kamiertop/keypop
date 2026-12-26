@@ -46,7 +46,6 @@ pub struct Runtime {
     pub server: Arc<ServerHandle>,
     pub events: mpsc::Receiver<Input>,
     pub panel: Arc<Panel>,
-    _runtime: tokio::runtime::Runtime,
 }
 
 impl Runtime {
@@ -55,17 +54,16 @@ impl Runtime {
         snapshot: Snapshot,
         waker: cpui::Waker,
     ) -> Self {
-        let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
+        let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .expect("runtime");
-        let (commands, mut rx) = mpsc::channel(64);
+        let (commands, mut rx) = mpsc::channel(16);
         let (online, mut tray_status) = watch::channel(false);
         let (lock_tx, mut locked) = watch::channel(true);
         let (snapshots, mut config) = watch::channel(snapshot);
         let server = Arc::new(ServerHandle {
-            broadcast: broadcast::channel(256).0,
+            broadcast: broadcast::channel(64).0,
             commands,
             snapshot: snapshots,
             overlays: Default::default(),
@@ -76,22 +74,23 @@ impl Runtime {
             let _guard = runtime.enter();
             tokio::net::UnixListener::from_std(socket).expect("socket")
         };
-        runtime.spawn(crate::session::run(lock_tx));
-        runtime.spawn(crate::tray::run(
-            server.snapshot.subscribe(),
-            server.commands.clone(),
-            online,
-        ));
-        runtime.spawn(server::accept_loop(listener, server.clone()));
-        let (tx, events) = mpsc::channel(128);
+        let (tx, events) = mpsc::channel(32);
         let panel = Arc::new(Panel::default());
         let ui = panel.clone();
         let broadcast = server.broadcast.clone();
-        let handle = runtime.handle().clone();
+        let server_bg = server.clone();
         std::thread::Builder::new()
             .name("keypop-engine".into())
+            .stack_size(1024 * 1024)
             .spawn(move || {
-                handle.block_on(async move {
+                runtime.block_on(async move {
+                    tokio::spawn(crate::session::run(lock_tx));
+                    tokio::spawn(crate::tray::run(
+                        server_bg.snapshot.subscribe(),
+                        server_bg.commands.clone(),
+                        online,
+                    ));
+                    tokio::spawn(server::accept_loop(listener, server_bg));
                     let (mut keys, mut count) = capture::spawn(locked.clone());
                     let mut engine = Engine::new(config.borrow().config.clone());
                     if !engine.has_xkb() {
@@ -163,7 +162,6 @@ impl Runtime {
             server,
             events,
             panel,
-            _runtime: runtime,
         }
     }
 }

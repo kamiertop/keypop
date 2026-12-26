@@ -48,7 +48,7 @@ def smoke(archive, name, work, version, uuid):
     install = package / "packaging/install.sh"
     desktop = home / ".local/share/applications/keypop.desktop"
     ext = home / ".local/share/gnome-shell/extensions" / uuid
-    binary = home / ".local/bin/keypop-gui"
+    binary = home / ".local/bin/keypop"
     icon = home / ".local/share/icons/hicolor/scalable/apps/keypop.svg"
     for _ in range(2):
         run(install, "--no-auth", env=env, stdin=subprocess.DEVNULL)
@@ -78,7 +78,7 @@ def main(host):
         work = Path(tmp)
         root = work / name
         (root / "bin").mkdir(parents=True)
-        shutil.copy2(Path("target") / host / "release/keypop-gui", root / "bin")
+        shutil.copy2(Path("target") / host / "release/keypop", root / "bin")
         for path in ("README.md", "README.zh-CN.md", "CHANGELOG.md", "LICENSE", "fedora_gnome_rust_cpui.md",
                      "packaging/install.sh", "packaging/uninstall.sh", "assets/keypop.svg"):
             (root / path).parent.mkdir(exist_ok=True)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 打包 GNOME 扩展 zip，用于上传到 https://extensions.gnome.org/upload/
-# （发布后用户就能在 keypop-gui 里一键从 EGO 安装，无需注销。）
+# （发布后用户就能在 keypop 里一键从 EGO 安装，无需注销。）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 UUID="keypop@gmail.com"

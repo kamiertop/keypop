@@ -13,8 +13,8 @@ body:
     id: version
     attributes:
       label: Keypop & Extension Version / Keypop 与扩展版本
-      description: Output of `~/.local/bin/keypop-gui --version` and `gnome-extensions info keypop@gmail.com`
-      placeholder: "e.g. keypop-gui 0.2.0 / extension v5"
+      description: Output of `~/.local/bin/keypop --version` and `gnome-extensions info keypop@gmail.com`
+      placeholder: "e.g. keypop 0.2.2 / extension v5"
     validations:
       required: true
 

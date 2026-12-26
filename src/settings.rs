@@ -68,7 +68,7 @@ impl KeypopApp {
                     DisplayMode::All => {
                         ui.alert(t(
                             "普通字符也会显示，输入密码前请暂停。",
-                            "Plain characters will be shown. Pause before typing passwords.",
+                            "Shows plain text — pause before passwords.",
                         ))
                         .warning();
                     }
@@ -190,9 +190,27 @@ impl KeypopApp {
                     }
                 });
             if !self.overlay {
+                ui.container(
+                    Style::column()
+                        .w_fill()
+                        .h(100.0)
+                        .center()
+                        .p(12.0)
+                        .bg(screen_bg)
+                        .border(1.0, border)
+                        .rounded(10.0),
+                )
+                .children(|ui| {
+                    ui.text(t(
+                        "弹窗扩展连接后可选择显示器和位置",
+                        "Connect the overlay extension to pick position",
+                    ))
+                    .text_sm()
+                    .muted();
+                });
                 ui.text(t(
-                    "弹窗扩展连接后可选择显示器和位置。",
-                    "Select a monitor and position once the overlay extension connects.",
+                    "更新扩展后请注销并重新登录 GNOME",
+                    "Log out and back in after updating the extension",
                 ))
                 .text_sm()
                 .muted();
@@ -379,9 +397,12 @@ impl KeypopApp {
 
     pub(super) fn clear_history(&mut self) {
         self.history.clear();
+        self.history.shrink_to_fit();
         self.preview = None;
         if let Some(rt) = &self.runtime {
-            rt.panel.pending.lock().unwrap().clear();
+            let mut pending = rt.panel.pending.lock().unwrap();
+            pending.clear();
+            pending.shrink_to_fit();
         }
     }
     pub(super) fn extension_label(&self) -> &str {

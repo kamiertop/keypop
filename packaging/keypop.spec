@@ -1,5 +1,5 @@
 Name:           keypop
-Version:        0.2.2
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        On-screen keystroke display for GNOME Wayland
 License:        MIT
@@ -12,13 +12,13 @@ Recommends:     gnome-shell-extension-appindicator
 
 %description
 Keypop is a lightweight on-screen keystroke display for Fedora GNOME (Wayland),
-built for screencasts, tutorials, and live demos. It includes the keypop-gui
+built for screencasts, tutorials, and live demos. It includes the keypop
 control panel / AppIndicator tray app and the matching GNOME Shell extension.
 
 %install
 rm -rf %{buildroot}
-install -Dm755 "%{sourcedir}/keypop-gui" \
-    "%{buildroot}%{_bindir}/keypop-gui"
+install -Dm755 "%{sourcedir}/keypop" \
+    "%{buildroot}%{_bindir}/keypop"
 install -Dm644 "%{sourcedir}/assets/keypop.svg" \
     "%{buildroot}%{_datadir}/icons/hicolor/scalable/apps/keypop.svg"
 install -Dm644 "%{sourcedir}/keypop.desktop" \
@@ -41,7 +41,7 @@ echo "Log out and log back in once, then enable 'Keypop' in GNOME Extensions (ke
 %files
 %{_licensedir}/%{name}/LICENSE
 %{_docdir}/%{name}/
-%attr(2755, root, input) %{_bindir}/keypop-gui
+%attr(2755, root, input) %{_bindir}/keypop
 %{_datadir}/applications/keypop.desktop
 %{_datadir}/icons/hicolor/scalable/apps/keypop.svg
 %{_datadir}/gnome-shell/extensions/keypop@gmail.com/
